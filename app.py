@@ -363,7 +363,19 @@ def main():
 
                     st.divider()
 
-                    if st.button(f"Show full text", key=f"btn_{filename}"):
+                    # Initialize visibility state for this file if not exists
+                    visibility_key = f"show_full_{filename}"
+                    if visibility_key not in st.session_state:
+                        st.session_state[visibility_key] = False
+
+                    # Toggle button with dynamic text
+                    button_text = "Hide Full Text" if st.session_state[visibility_key] else "Show Full Text"
+                    if st.button(button_text, key=f"btn_{filename}"):
+                        st.session_state[visibility_key] = not st.session_state[visibility_key]
+                        st.rerun()
+
+                    # Show text area only when visible
+                    if st.session_state[visibility_key]:
                         full_text = st.session_state.documents.get(filename, "")
                         st.text_area(
                             "Full Document Text",
